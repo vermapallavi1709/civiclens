@@ -41,7 +41,7 @@ Each notebook's first cell mounts Google Drive, clones this repo, and installs
 
 | Source | Used for | Licence |
 |---|---|---|
-| RDD2022 (sekilab/RoadDamageDetector) | `damaged`, `normal` | CC BY-SA 4.0 (per repo README; to confirm on figshare) |
+| RDD2022 (figshare, doi:10.6084/m9.figshare.21431547) | `damaged`, `normal` | CC BY 4.0 (figshare record; the GitHub README's generic section says CC BY-SA 4.0) |
 
 More sources are added as they are downloaded.
 

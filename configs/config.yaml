@@ -35,12 +35,17 @@ labels:
 # ---------------------------------------------------------------------------
 sources:
   rdd2022:
-    base_url: https://bigdatacup.s3.ap-northeast-1.amazonaws.com/2022/CRDDC2022/RDD2022/Country_Specific_Data_CRDDC2022
+    # The old per-country S3 links return 403 since Nov 2026. The official figshare record holds one
+    # 13 GB zip that contains one stored (uncompressed) zip per country, so we fetch only the byte
+    # range of each country we need with HTTP range requests.
+    figshare_url: https://ndownloader.figshare.com/files/38030910
+    member_pattern: RDD2022/{country}.zip
     # Download order: India first, then Japan, Czech (CLAUDE.md §5).
     countries: [India, Japan, Czech]
-    source_url: https://github.com/sekilab/RoadDamageDetector
-    # README states CC BY-SA 4.0 (ShareAlike). Still to confirm on the figshare page (open decision).
-    licence: CC BY-SA 4.0
+    source_url: https://doi.org/10.6084/m9.figshare.21431547.v1
+    # Licence field on the figshare record (checked 28 Nov 2026). The GitHub README's generic
+    # licence section says CC BY-SA 4.0; the figshare dataset record is the official data release.
+    licence: CC BY 4.0
     # Class codes that count as road damage. Anything else in the XML (e.g. markings, manholes,
     # repairs, if present) is NOT damage, so an image with only those is a "normal" look-alike.
     severe_classes: [D40, D20]   # pothole, alligator crack
