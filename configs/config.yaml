@@ -1,0 +1,77 @@
+# CivicLens AI — single configuration file.
+# Every path, label key, threshold and hyperparameter lives here. Code must not hard-code them.
+
+seed: 42
+
+# ---------------------------------------------------------------------------
+# Paths
+# data_root / models_root are relative to the repository root unless absolute.
+# In Colab, set the environment variables instead of editing this file:
+#   CIVICLENS_DATA_ROOT=/content/drive/MyDrive/civiclens/data
+#   CIVICLENS_MODELS_ROOT=/content/drive/MyDrive/civiclens/models
+# ---------------------------------------------------------------------------
+paths:
+  data_root: data
+  models_root: models
+  reports_root: reports
+  raw_dir: raw            # under data_root
+  images_dir: images      # under data_root
+  own_photos_dir: own_photos
+  master_csv: master.csv  # under data_root
+
+# ---------------------------------------------------------------------------
+# Labels (exact keys used everywhere: code, CSV, folders)
+# ---------------------------------------------------------------------------
+labels:
+  issue_keys: [damaged, waterlogged, obstruction, missing_road]
+  normal_key: normal
+  damage_levels: [minor, severe]
+  water_levels: [partial, most, full]
+  label_statuses: [auto, clip, reviewed, rejected]
+  splits: [train, val, test, ext_video, ext_own]
+
+# ---------------------------------------------------------------------------
+# Data sources
+# ---------------------------------------------------------------------------
+sources:
+  rdd2022:
+    base_url: https://bigdatacup.s3.ap-northeast-1.amazonaws.com/2022/CRDDC2022/RDD2022/Country_Specific_Data_CRDDC2022
+    # Download order: India first, then Japan, Czech (CLAUDE.md §5).
+    countries: [India, Japan, Czech]
+    source_url: https://github.com/sekilab/RoadDamageDetector
+    # README states CC BY-SA 4.0 (ShareAlike). Still to confirm on the figshare page (open decision).
+    licence: CC BY-SA 4.0
+    # Class codes that count as road damage. Anything else in the XML (e.g. markings, manholes,
+    # repairs, if present) is NOT damage, so an image with only those is a "normal" look-alike.
+    severe_classes: [D40, D20]   # pothole, alligator crack
+    minor_classes: [D00, D10]    # longitudinal, transverse crack
+    # Raise to severe if damage boxes cover more than this share of the image area.
+    severe_area_fraction: 0.15
+
+# ---------------------------------------------------------------------------
+# Cleaning and deduplication (notebook 04)
+# ---------------------------------------------------------------------------
+cleaning:
+  min_short_side: 224
+  phash_hamming_threshold: 6
+
+# ---------------------------------------------------------------------------
+# Targets (CLAUDE.md §5)
+# ---------------------------------------------------------------------------
+targets:
+  per_category_cap: 1500
+  per_category_minimum: 400
+  damaged: 1500
+  waterlogged: 1000
+  obstruction: 700
+  missing_road: 500
+  normal: 1500
+  own_photos: 250
+
+# ---------------------------------------------------------------------------
+# Splits (notebook 05). Once written, the split column is frozen.
+# ---------------------------------------------------------------------------
+split:
+  train: 0.70
+  val: 0.15
+  test: 0.15

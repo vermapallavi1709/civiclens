@@ -1,0 +1,53 @@
+# CivicLens AI
+
+> **Snap. Detect. Report. Governance at your fingertips.**
+
+A citizen uploads a photo or short video of a road problem. A vision model **we train ourselves**
+(MobileNetV4, multi-label) identifies the issue, a rule-based score rates its severity, and an LLM
+drafts a formal complaint.
+
+AI MasterClass (Cohort 1.0) capstone, 28 Nov – 15 Dec 2026. See `CLAUDE.md` for the full project guide.
+
+## Categories
+
+`damaged` · `waterlogged` · `obstruction` · `missing_road` · `normal`
+
+## Setup
+
+### Local (Mac)
+
+```bash
+python3.15 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+pip install -e .
+```
+
+### Google Colab
+
+Each notebook's first cell mounts Google Drive, clones this repo, and installs
+`requirements-colab.txt` (Colab already provides PyTorch). Data and models live on Drive under
+`MyDrive/civiclens/`.
+
+## Notebooks (run in order)
+
+| # | Notebook | Does |
+|---|---|---|
+| 01 | `01_download.ipynb` | Downloads raw datasets into `data/raw/` |
+| 02 | `02_build_master.ipynb` | Registers images in `data/master.csv`, auto-labels RDD2022 |
+| 03–07 | coming | CLIP pre-labelling, cleaning, splits, training, evaluation |
+
+## Data sources and licences
+
+| Source | Used for | Licence |
+|---|---|---|
+| RDD2022 (sekilab/RoadDamageDetector) | `damaged`, `normal` | CC BY-SA 4.0 (per repo README; to confirm on figshare) |
+
+More sources are added as they are downloaded.
+
+## Licensing note (model weights)
+
+The timm MobileNetV4 weights are labelled Apache 2.0 but were pretrained on ImageNet, which is
+licensed for non-commercial research only. That is fine for this capstone. For future commercial or
+government use, the plan is to switch to DINOv2-Small (Apache 2.0) or distil DINOv2 into
+MobileNetV4. The backbone is chosen in one place (model builder + config) so it can be swapped.

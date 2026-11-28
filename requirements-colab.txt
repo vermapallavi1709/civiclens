@@ -1,0 +1,8 @@
+# Colab install: pin only the libraries Colab does not already provide.
+# Colab ships its own torch (built for its GPU), numpy, pandas, scikit-learn, matplotlib, pillow,
+# PyYAML, requests and tqdm. Forcing our local versions there can break Colab's own packages,
+# so we keep Colab's and log the exact versions with every training run instead (CLAUDE.md §15).
+timm==1.0.31
+albumentations==2.0.8
+open_clip_torch==4.2.2
+ImageHash==4.3.2
