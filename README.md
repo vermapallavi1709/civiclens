@@ -42,8 +42,7 @@ Each notebook's first cell mounts Google Drive, clones this repo, and installs
 Runs on the Mac and reads the data from Google Drive through **Google Drive for desktop**:
 
 ```bash
-CIVICLENS_DATA_ROOT="$HOME/Library/CloudStorage/GoogleDrive-<account>/My Drive/civiclens/data" \
-  .venv/bin/streamlit run src/civiclens/labelling/review_app.py
+bash scripts/review.sh   # labels on Drive, images from the local copy in ./data
 ```
 
 - **Grid mode:** tick only the wrong images, then confirm the page (button, or click empty space + Enter).

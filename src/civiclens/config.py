@@ -38,6 +38,9 @@ def load_config(path: str | Path | None = None) -> dict[str, Any]:
         "own_photos_dir": data_root / p["own_photos_dir"],
         "master_csv": data_root / p["master_csv"],
         "reviews_csv": data_root / p["reviews_csv"],
+        # The review page can read images from a faster local copy (same relative filepaths)
+        # while master.csv and reviews.csv stay in data_root (e.g. Google Drive).
+        "review_images_root": _resolve(os.environ.get("CIVICLENS_REVIEW_IMAGES_ROOT", data_root)),
     }
     return cfg
 

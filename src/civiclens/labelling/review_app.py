@@ -67,7 +67,7 @@ def _thumbnail(path: str, size: int = 320) -> bytes | None:
 
 
 def image_path(row: pd.Series) -> Path:
-    return R["data_root"] / row["filepath"]
+    return R["review_images_root"] / row["filepath"]
 
 
 def label_text(row) -> str:
@@ -117,6 +117,8 @@ with st.sidebar:
     if category == "damaged":
         level = st.selectbox("Damage level", ["any", "minor", "severe"])
     hide_reviewed = st.checkbox("Hide images already reviewed", value=True)
+    grid_cols = st.slider("Images per row (grid)", 3, 6, cfg["review"]["grid_columns"],
+                          help="Fewer per row = bigger images, easier to spot small potholes.")
 
     st.subheader("Progress")
     usable = df[df["label_status"] != "rejected"]
@@ -156,7 +158,7 @@ if mode == "Grid":
     if page.empty:
         st.success("Nothing left to check with these filters.")
         st.stop()
-    ncol = cfg["review"]["grid_columns"]
+    ncol = grid_cols
     for start in range(0, len(page), ncol):
         cols = st.columns(ncol)
         for col, (_, r) in zip(cols, page.iloc[start:start + ncol].iterrows()):

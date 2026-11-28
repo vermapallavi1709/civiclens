@@ -96,6 +96,8 @@ def labels_from_boxes(
     are not subtracted, so it is an upper estimate; capped at 1.0).
     """
     severe_cls, minor_cls = set(src_cfg["severe_classes"]), set(src_cfg["minor_classes"])
+    aliases = src_cfg.get("class_aliases", {})
+    boxes = [(aliases.get(c, c), a) for c, a in boxes]
     damage_boxes = [(c, a) for c, a in boxes if c in severe_cls | minor_cls]
     out = {"damaged": 0, "normal": 0, "damage_level": ""}
     if not damage_boxes:

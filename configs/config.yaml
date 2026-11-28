@@ -59,6 +59,11 @@ sources:
     # repairs, if present) is NOT damage, so an image with only those is a "normal" look-alike.
     severe_classes: [D40, D20]   # pothole, alligator crack
     minor_classes: [D00, D10]    # longitudinal, transverse crack
+    # Seen in RDD2022 India and treated as NOT damage (a "normal" look-alike):
+    #   D01 / D11 longitudinal / transverse construction joint, D43 crosswalk blur,
+    #   D44 white line blur, D50 manhole cover.
+    # Typos in the source annotations, mapped to the intended class:
+    class_aliases: {D0w0: D00}
     # Raise to severe if damage boxes cover more than this share of the image area.
     severe_area_fraction: 0.15
 
