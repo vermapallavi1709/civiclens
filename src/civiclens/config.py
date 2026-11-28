@@ -37,6 +37,7 @@ def load_config(path: str | Path | None = None) -> dict[str, Any]:
         "images_dir": data_root / p["images_dir"],
         "own_photos_dir": data_root / p["own_photos_dir"],
         "master_csv": data_root / p["master_csv"],
+        "reviews_csv": data_root / p["reviews_csv"],
     }
     return cfg
 

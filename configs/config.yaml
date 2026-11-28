@@ -18,6 +18,15 @@ paths:
   images_dir: images      # under data_root
   own_photos_dir: own_photos
   master_csv: master.csv  # under data_root
+  reviews_csv: reviews.csv  # under data_root: append-only log written by the review page
+
+# ---------------------------------------------------------------------------
+# Human review page (src/civiclens/labelling/review_app.py)
+# ---------------------------------------------------------------------------
+review:
+  grid_size: 24          # thumbnails per page in grid mode
+  grid_columns: 6
+  autosave_every: 50     # copy the review log into master.csv after this many decisions
 
 # ---------------------------------------------------------------------------
 # Labels (exact keys used everywhere: code, CSV, folders)

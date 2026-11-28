@@ -37,6 +37,22 @@ Each notebook's first cell mounts Google Drive, clones this repo, and installs
 | 02 | `02_build_master.ipynb` | Registers images in `data/master.csv`, auto-labels RDD2022 |
 | 03–07 | coming | CLIP pre-labelling, cleaning, splits, training, evaluation |
 
+## Label review page
+
+Runs on the Mac and reads the data from Google Drive through **Google Drive for desktop**:
+
+```bash
+CIVICLENS_DATA_ROOT="$HOME/Library/CloudStorage/GoogleDrive-<account>/My Drive/civiclens/data" \
+  .venv/bin/streamlit run src/civiclens/labelling/review_app.py
+```
+
+- **Grid mode:** tick only the wrong images, then confirm the page (button, or click empty space + Enter).
+- **Single mode:** `1`–`5` toggle damaged / waterlogged / obstruction / missing_road / normal,
+  `Q`/`W` damage level minor/severe, `7`/`8`/`9` water level partial/most/full,
+  `Enter` accept, `X` reject, `S` skip.
+- Decisions go to `data/reviews.csv` immediately and into `master.csv` every 50 decisions or with
+  the Save button. Don't run notebooks that write `master.csv` while the page is open.
+
 ## Data sources and licences
 
 | Source | Used for | Licence |
