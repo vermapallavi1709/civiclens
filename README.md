@@ -10,7 +10,11 @@ AI MasterClass (Cohort 1.0) capstone, 28 Nov – 15 Dec 2026. See `CLAUDE.md` fo
 
 ## Categories
 
-`damaged` · `waterlogged` · `obstruction` · `missing_road` · `normal`
+**Current version:** `damaged` · `normal`
+
+`waterlogged` · `obstruction` · `missing_road` moved to future scope at the 2 Dec checkpoint (fewer than
+400 reviewed images each). The label keys stay in `master.csv`; `labels.active_issue_keys` in
+`configs/config.yaml` sets what the model is trained on.
 
 ## Setup
 

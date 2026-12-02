@@ -30,6 +30,14 @@ Rules:
 - `normal` = 1 only when all four issue labels are 0. It is never combined with another label.
 - Sub-levels are **metadata for severity scoring**, not extra model outputs.
 
+> **Scope decision (2 Dec 2026 checkpoint): the model covers `damaged` and `normal` only.**
+> `waterlogged`, `obstruction` and `missing_road` had 2, 46 and 23 reviewed images (minimum 400) and move to
+> future scope. All five label keys stay in `master.csv` so reviewed labels are kept, but the active
+> labels are set in `config.yaml` (`labels.active_issue_keys`). Images whose only issue is an inactive
+> category are excluded from training (they are neither `damaged` nor `normal`). Sections below that
+> mention the other three categories describe the future version; severity, the app and the complaint
+> handle `damaged` only for now.
+
 ### Inputs
 - Phone photos, including WhatsApp-compressed images (low resolution, no GPS data)
 - Short videos up to 30 seconds
@@ -316,6 +324,11 @@ Expected range before the baseline: macro F1 around 0.75–0.85 on test, lower o
 ---
 
 ## 16. Open decisions
+
+Decided:
+- [x] Scope at the 2 Dec checkpoint: `damaged` + `normal` only (see §1). RDD2022 `normal` labels were 13% wrong in a 1,500-image review, so only **reviewed** `normal` images are used for training; RDD `damaged` labels (from boxes) stay trusted as `auto`.
+
+Still open:
 
 - [ ] TA confirmation on the timeline format (template Weeks 6–8 vs the 17-day plan)
 - [ ] TA confirmation on MobileNetV4 for the capstone

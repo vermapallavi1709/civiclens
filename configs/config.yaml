@@ -33,6 +33,14 @@ review:
 # ---------------------------------------------------------------------------
 labels:
   issue_keys: [damaged, waterlogged, obstruction, missing_road]
+  # Scope decision at the 2 Dec 2026 checkpoint: the model is trained on these issue labels only
+  # (plus normal). The other issue keys stay in master.csv for a future version.
+  active_issue_keys: [damaged]
+  # Which label_status values are trusted for training, per label. RDD2022 "normal" (no boxes) was
+  # 13% wrong in review, so normal needs a human review; RDD "damaged" comes from boxes and is trusted.
+  trusted_statuses:
+    damaged: [auto, reviewed]
+    normal: [reviewed]
   normal_key: normal
   damage_levels: [minor, severe]
   water_levels: [partial, most, full]
