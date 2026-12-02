@@ -111,3 +111,31 @@ split:
   train: 0.70
   val: 0.15
   test: 0.15
+
+# ---------------------------------------------------------------------------
+# Model (CLAUDE.md §8). The backbone is chosen only here and in model/builder.py.
+# ---------------------------------------------------------------------------
+model:
+  name: mobilenetv4_conv_small.e2400_r224_in1k
+  input_size: 224          # optimisation experiment: 224 vs 256 vs 320
+
+# ---------------------------------------------------------------------------
+# Training (notebook 06)
+# ---------------------------------------------------------------------------
+train:
+  batch_size: 64
+  num_workers: 2
+  # Class imbalance: BCEWithLogitsLoss pos_weight = negatives / positives per label (train split).
+  # Chosen over a weighted sampler because it keeps every epoch a plain pass over the data.
+  class_weighting: pos_weight   # pos_weight | none
+  augmentation: medium          # light | medium | strong
+  phase1:                       # backbone frozen, train only the new head
+    epochs: 3
+    lr: 1.0e-3
+  phase2:                       # unfreeze the last stages and fine-tune
+    epochs: 25
+    lr: 3.0e-4
+    weight_decay: 0.05
+    unfreeze_blocks: 2          # of the 5 MobileNetV4 stages (model.blocks), plus the head
+    patience: 5                 # early stopping on val macro F1
+  threshold_grid_step: 0.01     # per-label threshold search on val

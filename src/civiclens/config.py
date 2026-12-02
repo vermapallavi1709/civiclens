@@ -19,8 +19,8 @@ DEFAULT_CONFIG = REPO_ROOT / "configs" / "config.yaml"
 def load_config(path: str | Path | None = None) -> dict[str, Any]:
     """Read the YAML config and add resolved absolute paths under ``cfg["resolved"]``.
 
-    Environment variables ``CIVICLENS_DATA_ROOT`` and ``CIVICLENS_MODELS_ROOT`` override the
-    config (used in Colab to point at Google Drive).
+    Environment variables ``CIVICLENS_DATA_ROOT``, ``CIVICLENS_MODELS_ROOT`` and
+    ``CIVICLENS_REPORTS_ROOT`` override the config (used in Colab to point at Google Drive).
     """
     path = Path(path) if path else DEFAULT_CONFIG
     with open(path, encoding="utf-8") as f:
@@ -32,7 +32,7 @@ def load_config(path: str | Path | None = None) -> dict[str, Any]:
     cfg["resolved"] = {
         "data_root": data_root,
         "models_root": models_root,
-        "reports_root": _resolve(p["reports_root"]),
+        "reports_root": _resolve(os.environ.get("CIVICLENS_REPORTS_ROOT", p["reports_root"])),
         "raw_dir": data_root / p["raw_dir"],
         "images_dir": data_root / p["images_dir"],
         "own_photos_dir": data_root / p["own_photos_dir"],

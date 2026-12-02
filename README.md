@@ -42,7 +42,8 @@ Each notebook's first cell mounts Google Drive, clones this repo, and installs
 | 03 | `03_prelabel_clip.ipynb` | Not needed for the current scope (RDD2022 only; labels from annotations + human review) |
 | 04 | `04_clean_dedupe.ipynb` | Rejects corrupt / small images, adds size + phash, groups near-duplicates (`group_id`) |
 | 05 | `05_split.ipynb` | Chooses training images (cap 1,500, India first) and writes the frozen 70/15/15 grouped split |
-| 06–07 | coming | Training, evaluation |
+| 06 | `06_train.ipynb` | Trains MobileNetV4 (frozen head, then fine-tune), tunes thresholds on val, saves checkpoint + `runs.csv` |
+| 07 | coming | Final evaluation on test (once) |
 
 ## Label review page
 
