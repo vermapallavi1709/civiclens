@@ -234,6 +234,7 @@ The timm weights are labelled Apache 2.0 but were trained on ImageNet, which is 
   - report an issue only if it appears in **at least 3 frames** (configurable)
   - return per-category frame counts, the share of frames affected, and the 3 most confident frames for display
 - Read GPS from EXIF when present; return `None` (not an error) when it is missing.
+- **Quality gate (added 2 Dec 2026):** before the model runs, `inference/quality.py` checks resolution, sharpness, brightness and contrast against limits in `config.yaml` (`quality:`). A photo that fails is **not classified**; the app shows the plain-English reasons and asks the citizen to re-upload. For video, failing frames are skipped and the citizen is asked to re-upload when fewer than `min_good_frame_share` of frames pass. Limits were calibrated on the training images (0.3% of them flagged; 1.7% of WhatsApp-style copies).
 - Inference must run on **CPU** in reasonable time (aim for under 1 second per photo).
 
 ---
@@ -292,6 +293,7 @@ Report separately for **test**, **ext_video** and **ext_own**:
 - Confusion matrices (one-vs-rest per category) and PR curves
 - Robustness slices where tags exist: blur, night/low light, rain/glare, WhatsApp-compressed, surface type, non-road images
 - An error-analysis gallery: misclassified images per category, saved to `reports/`
+- The quality gate is reported separately: how many test / ext images it would ask to re-upload. Model metrics are computed on **all** test images (the gate is never used to remove hard test images).
 
 Expected range before the baseline: macro F1 around 0.75–0.85 on test, lower on own photos. Report what we actually measure; never adjust the test set to improve the numbers.
 

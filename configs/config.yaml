@@ -139,3 +139,17 @@ train:
     unfreeze_blocks: 2          # of the 5 MobileNetV4 stages (model.blocks), plus the head
     patience: 5                 # early stopping on val macro F1
   threshold_grid_step: 0.01     # per-label threshold search on val
+
+# ---------------------------------------------------------------------------
+# Image quality gate (inference/quality.py): ask the citizen to re-upload instead of guessing.
+# Calibrated on the 1,955 training images (2 Dec 2026): sharpness below ~15 was visibly blurry,
+# dark photos under flyovers (brightness ~43) were still usable, minimum contrast was 26.
+# ---------------------------------------------------------------------------
+quality:
+  min_short_side: 224   # pixels
+  min_sharpness: 20     # variance of the Laplacian, measured at 512 px short side
+  min_brightness: 35    # mean grey level 0-255
+  max_brightness: 215
+  min_contrast: 16      # std of grey levels (20 flagged 12% of usable dusk-dim photos)
+  # Video: frames failing the check are skipped; if fewer than this share pass, ask to re-upload.
+  min_good_frame_share: 0.5
