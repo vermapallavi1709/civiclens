@@ -96,6 +96,15 @@ targets:
   own_photos: 250
 
 # ---------------------------------------------------------------------------
+# Choosing training images when a category has more than per_category_cap (notebook 05)
+# ---------------------------------------------------------------------------
+sampling:
+  # CLAUDE.md §5: prefer Indian images.
+  source_priority: [rdd2022_india, rdd2022_czech, rdd2022_japan]
+  # Within damaged, take minor (thin cracks) first: rarer and harder, so keep all of them.
+  damage_level_priority: [minor, severe]
+
+# ---------------------------------------------------------------------------
 # Splits (notebook 05). Once written, the split column is frozen.
 # ---------------------------------------------------------------------------
 split:
