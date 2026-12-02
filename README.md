@@ -39,7 +39,9 @@ Each notebook's first cell mounts Google Drive, clones this repo, and installs
 |---|---|---|
 | 01 | `01_download.ipynb` | Downloads raw datasets into `data/raw/` |
 | 02 | `02_build_master.ipynb` | Registers images in `data/master.csv`, auto-labels RDD2022 |
-| 03–07 | coming | CLIP pre-labelling, cleaning, splits, training, evaluation |
+| 03 | `03_prelabel_clip.ipynb` | Not needed for the current scope (RDD2022 only; labels from annotations + human review) |
+| 04 | `04_clean_dedupe.ipynb` | Rejects corrupt / small images, adds size + phash, groups near-duplicates (`group_id`) |
+| 05–07 | coming | Splits, training, evaluation |
 
 ## Label review page
 
