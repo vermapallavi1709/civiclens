@@ -255,6 +255,8 @@ Output: `{level: Low|Medium|High|Critical, score: float, reasons: [str]}`. The `
 
 At inference time the model does not output `damage_level`. Estimate it from the damaged-class confidence and the share of frames/area, and document that this is an approximation.
 
+> **Built 3 Dec 2026:** severe = damaged probability ≥ 0.85 (videos: mean over damaged frames, and damage in ≥ 60% of frames as a guard; frame share alone never makes it severe, since a slow pan over a small crack is in most frames too). On val the probability separates severe from minor only weakly (AUC 0.65), so the reason text always says "estimated". A normal road returns level `None`.
+
 ---
 
 ## 11. Complaint generation (`complaint.py`)

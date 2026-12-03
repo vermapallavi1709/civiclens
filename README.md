@@ -62,6 +62,26 @@ so that about 90% of damaged roads are caught (val: recall 0.90, precision 0.72)
 hazard costs more than a false alarm. `scripts/finalise_model.py` made the final checkpoint
 (named in `config.yaml` → `inference.checkpoint`) and `reports/final_model.json`, using val only.
 
+## Using the model (photo, video, severity)
+
+```python
+from civiclens.inference import predict_image, predict_video
+from civiclens.severity import score_severity
+
+r = predict_image("photo.jpg")      # quality gate → model → thresholds; also EXIF GPS
+if r["status"] == "reupload":
+    print(r["quality"]["messages"])  # plain-English reasons, ask for a new photo
+else:
+    sev = score_severity({**r, "road_type": "main_road", "near_school_or_hospital": True,
+                          "duration": "over_month"})
+    print(r["labels"], r["confidence"], sev["level"], sev["reasons"])
+
+v = predict_video("clip.mp4")       # 2 frames/s, first 30 s, issue needs >= 3 frames
+```
+
+The model file named in `config.yaml` → `inference.checkpoint` must be in `models/` (copy it
+from Google Drive `models/`). It runs on CPU in about 50 ms per photo.
+
 ## Label review page
 
 Runs on the Mac and reads the data from Google Drive through **Google Drive for desktop**:

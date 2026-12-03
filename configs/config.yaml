@@ -163,3 +163,36 @@ quality:
 # ---------------------------------------------------------------------------
 inference:
   checkpoint: civiclens_mnv4_20261203_0025_input320_unfreeze_all_t030.pt   # under models_root
+  video:
+    sample_fps: 2          # frames classified per second of video
+    max_seconds: 30        # longer videos: only the first 30 s are used
+    min_issue_frames: 3    # an issue must appear in at least this many frames to be reported
+    top_frames: 3          # most confident frames shown in the app
+
+# ---------------------------------------------------------------------------
+# Severity score (severity.py): rule-based and explainable, not learned (CLAUDE.md §10).
+# score = base weight of the worst issue + context points; the level is the highest band reached.
+# ---------------------------------------------------------------------------
+severity:
+  base:                     # points per detected issue (sub-level where it has one)
+    damaged_minor: 2
+    damaged_severe: 4
+    waterlogged_partial: 2  # future scope (not detected by the current model)
+    waterlogged_most: 3
+    waterlogged_full: 4
+    obstruction: 5
+    missing_road: 6
+  road_type: {highway: 2, main_road: 1, lane: 0}
+  near_school_or_hospital: 1.5
+  duration: {under_week: 0, one_to_four_weeks: 1, over_month: 1.5}
+  high_confidence: {min_probability: 0.9, points: 0.5}
+  multiple_issues: 1        # added once when more than one issue is detected
+  levels: {Medium: 3, High: 5, Critical: 7}   # score at or above → level; below Medium → Low
+  # The model does not output damage_level, so it is estimated (an approximation): "severe" when the
+  # damaged probability is high (videos: mean over damaged frames, and damage must also be seen in
+  # at least severe_min_frame_share of the frames; share alone never makes it severe). On val the damaged
+  # probability separates severe from minor only weakly (AUC 0.65; at 0.85, 74% of "severe"
+  # estimates are severe vs 66% of all damaged images).
+  damage_level_estimate:
+    severe_min_probability: 0.85
+    severe_min_frame_share: 0.6
