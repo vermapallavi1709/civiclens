@@ -45,6 +45,23 @@ Each notebook's first cell mounts Google Drive, clones this repo, and installs
 | 06 | `06_train.ipynb` | Trains MobileNetV4 (frozen head, then fine-tune), tunes thresholds on val, saves checkpoint + `runs.csv` |
 | 07 | coming | Final evaluation on test (once) |
 
+### Training on the Mac, and the final model
+
+The same training code also runs on the Mac's GPU (one change per experiment, all logged to
+`reports/runs.csv` next to the Colab runs):
+
+```bash
+bash scripts/train_local.sh --note input320 --set model.input_size=320
+```
+
+Experiments on val (3 Dec 2026): baseline 0.739 macro F1 → input 320: 0.794 → all stages
+fine-tuned: 0.806 → **both: 0.818**. Stronger augmentation did not help.
+
+The final model's `damaged` threshold was then lowered from the best-F1 value (0.49) to **0.30**
+so that about 90% of damaged roads are caught (val: recall 0.90, precision 0.72), because a missed
+hazard costs more than a false alarm. `scripts/finalise_model.py` made the final checkpoint
+(named in `config.yaml` → `inference.checkpoint`) and `reports/final_model.json`, using val only.
+
 ## Label review page
 
 Runs on the Mac and reads the data from Google Drive through **Google Drive for desktop**:

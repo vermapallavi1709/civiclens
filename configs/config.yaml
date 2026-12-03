@@ -153,3 +153,13 @@ quality:
   min_contrast: 16      # std of grey levels (20 flagged 12% of usable dusk-dim photos)
   # Video: frames failing the check are skipped; if fewer than this share pass, ask to re-upload.
   min_good_frame_share: 0.5
+
+# ---------------------------------------------------------------------------
+# Inference (app, notebook 07). The checkpoint carries its own thresholds and preprocessing.
+# Final model chosen on val (3 Dec 2026): input 320, all stages fine-tuned (best val macro F1 0.818
+# at the best-F1 threshold 0.49). The damaged threshold was then lowered to 0.30 so that ~90% of
+# damaged roads are caught (val: recall 0.90, precision 0.72, normal recall 0.65, macro F1 0.772),
+# because a missed hazard costs more than a false alarm. Made by scripts/finalise_model.py.
+# ---------------------------------------------------------------------------
+inference:
+  checkpoint: civiclens_mnv4_20261203_0025_input320_unfreeze_all_t030.pt   # under models_root
