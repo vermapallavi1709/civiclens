@@ -204,8 +204,31 @@ severity:
 # environment variable or .streamlit/secrets.toml, never from this file.
 # ---------------------------------------------------------------------------
 complaint:
-  provider: anthropic         # template | anthropic (without an API key it falls back to template)
+  provider: openrouter        # template | openrouter (free models) | ollama (free, local) | anthropic (paid)
+                              # any failure → template, so the app always works
   languages: [en, hi]
+  openrouter:
+    # Free models (chosen 5 Dec 2026). Key: OPENROUTER_API_KEY in .streamlit/secrets.toml or the
+    # environment. Free models have a daily request limit and may log prompts (only the verified
+    # facts below are sent). They are tried in order; check https://openrouter.ai/models?q=free
+    # if both are withdrawn.
+    url: https://openrouter.ai/api/v1/chat/completions
+    models:
+      - google/gemma-4-31b-it:free
+      - google/gemma-4-26b-a4b-it:free
+    temperature: 0.3
+    max_tokens: 800
+    timeout_s: 60
+  ollama:
+    # Free and local (chosen 4 Dec 2026): install https://ollama.com, then `ollama pull gemma3:4b`.
+    # Gemma 3 4B (~3.3 GB) writes Hindi better than other small models. On a slow or 8 GB machine,
+    # gemma3:1b (~0.8 GB) is faster but weaker, especially in Hindi.
+    model: gemma3:4b
+    host: http://localhost:11434   # the OLLAMA_HOST environment variable overrides this
+    temperature: 0.3          # low: a formal letter, not creative writing
+    max_tokens: 600
+    timeout_s: 120            # the first call loads the model into memory and is slow
+    keep_alive: 10m           # keep the model loaded between complaints
   anthropic:
     # Haiku 5.5: ~$0.0005 per complaint (~700 input + ~800 output tokens, estimate). Chosen 4 Dec 2026
     # over Opus 5.5 (~$0.02) because a short formal letter from given facts is a simple task.

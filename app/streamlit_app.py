@@ -43,7 +43,9 @@ LABEL_NAMES = {"damaged": "Damaged road", "normal": "Normal road", "waterlogged"
                "obstruction": "Obstruction", "missing_road": "Missing road"}
 SEVERITY_COLOURS = {"None": "#6b7280", "Low": "#15803d", "Medium": "#b45309", "High": "#c2410c",
                     "Critical": "#b91c1c"}
-SOURCE_NAMES = {"anthropic": "Written by Claude from the verified facts",
+SOURCE_NAMES = {"openrouter": "Written by a free AI model (Gemma, via OpenRouter) from the verified facts",
+                "ollama": "Written by a free local AI model (Ollama) from the verified facts",
+                "anthropic": "Written by Claude from the verified facts",
                 "template": "Written from the standard template",
                 "none": ""}
 
@@ -293,7 +295,11 @@ def screen_complaint() -> None:
     source = ss.complaints[lang][1]
     note = SOURCE_NAMES.get(source, source)
     if source == "template" and cfg["complaint"]["provider"] != "template":
-        note += " (Claude was not reachable: no API key set, or no internet)"
+        note += {"openrouter": " (the AI writer was not reachable: no OPENROUTER_API_KEY set, "
+                               "no internet, or the free daily limit was reached)",
+                 "ollama": " (the local AI model was not reachable: is Ollama installed and running?)",
+                 "anthropic": " (Claude was not reachable: no API key set, or no internet)"}.get(
+                     cfg["complaint"]["provider"], " (the AI writer was not reachable)")
     st.caption(note + ". Please check it and edit anything before saving.")
     text = st.text_area("Complaint text", key=f"complaint_text_{lang}", height=260)
     c1, c2, c3 = st.columns([1, 1, 3])

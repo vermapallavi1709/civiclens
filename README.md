@@ -74,8 +74,9 @@ confidence, severity and reasons; poor photos are sent back) → **Complaint** (
 Hindi) → **My reports** (saved in `data/reports.db`, status can be updated, CSV download).
 
 Needs the model file named in `config.yaml` → `inference.checkpoint` in `models/`. Complaints are
-written by Claude Haiku 5.5 when `ANTHROPIC_API_KEY` is set (copy `.streamlit/secrets.toml.example`
-to `.streamlit/secrets.toml`); otherwise the built-in template is used and the app works offline.
+written by a **free** model on OpenRouter (Google Gemma 4 31B, with Gemma 4 26B as backup) when
+`OPENROUTER_API_KEY` is set (copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml`);
+otherwise the built-in template is used and the app works offline.
 
 ## Using the model (photo, video, severity)
 
@@ -109,10 +110,16 @@ report_id = storage.save_report(db, {"media_type": "photo", "labels": r["labels"
 storage.list_reports(db)                       # newest first, for "My reports"
 ```
 
-- `complaint.provider: template` (default) fills a formal English or Hindi template, offline.
-- `complaint.provider: anthropic` (current setting, Claude Haiku 5.5) lets Claude write it from the verified facts only. Put the key in
-  the `ANTHROPIC_API_KEY` environment variable or `.streamlit/secrets.toml` (both git-ignored),
-  never in code. If the call fails for any reason, the template is used.
+- `complaint.provider: openrouter` (current setting): a free `:free` model on OpenRouter writes it
+  from the verified facts only. Key: `OPENROUTER_API_KEY`. Free models have a daily request limit
+  and the provider may log prompts (only the verified facts are sent).
+- `complaint.provider: ollama`: a free model running on this computer
+  ([Ollama](https://ollama.com), `ollama pull gemma3:4b`). No key, no internet.
+- `complaint.provider: anthropic`: Claude Haiku 5.5 (about $0.0005 per complaint). Key: `ANTHROPIC_API_KEY`.
+- `complaint.provider: template`: a fixed formal English or Hindi template, offline.
+
+Keys go in the environment or `.streamlit/secrets.toml` (git-ignored), never in code. If the call
+fails for any reason, the template is used.
 
 ## Label review page
 

@@ -5,10 +5,16 @@ is set in ``config.yaml`` (``complaint.provider``):
 
 - ``template``: a fixed, formal template filled with the verified facts. Works offline, never
   fails, never invents anything. This is the default until the LLM provider is chosen.
-- ``anthropic``: Claude (Haiku 5.5 by default, about $0.0005 per complaint) writes the text from
-  the same verified facts. If the call fails for any
-  reason (no API key, no internet, refusal, odd output), the template is used instead, so the app
-  always works.
+- ``openrouter`` (current setting): a free open model on OpenRouter (Google Gemma 4 31B by
+  default, with a backup model) writes the text. Needs ``OPENROUTER_API_KEY``; costs nothing on
+  ``:free`` models, but free models have a daily request limit and the provider may log prompts.
+- ``ollama``: a free, open model (Gemma 3 4B by default) running on this
+  computer through Ollama (https://ollama.com) writes the text from the verified facts. No API key,
+  no cost, no internet; the facts never leave the computer.
+- ``anthropic``: Claude (Haiku 5.5, about $0.0005 per complaint) writes the text. Needs an API key.
+
+If the LLM call fails for any reason (Ollama not running, no API key, refusal, odd output), the
+template is used instead, so the app always works.
 
 Changing the provider later means adding one ``_write_with_<provider>`` function; nothing else in
 the project changes.
@@ -23,9 +29,10 @@ API keys come from the environment (``ANTHROPIC_API_KEY``) or Streamlit secrets,
 from __future__ import annotations
 
 import json
-import re
 import logging
 import os
+import re
+import urllib.request
 from datetime import date
 from typing import Any
 
@@ -148,6 +155,82 @@ def _api_key(env_name: str) -> str | None:
         return None
 
 
+def _check_output(text: str, language: str) -> str:
+    """Reject output that is clearly not a complaint (the caller then uses the template)."""
+    text = text.strip()
+    if language == "en" and not text.lower().startswith("subject:"):
+        raise RuntimeError("LLM output is not in the expected 'Subject: ...' form")
+    if len(text) < 80:
+        raise RuntimeError("LLM output is too short")
+    return text
+
+
+def _user_message(facts: dict[str, Any], language: str) -> str:
+    return (f"Write the complaint in {LANGUAGES.get(language, 'English')}.\n\nVerified facts:\n"
+            + json.dumps(facts, ensure_ascii=False, indent=2))
+
+
+def _write_with_ollama(facts: dict[str, Any], language: str, cfg: dict[str, Any]) -> str:
+    """A local open model (via the Ollama server) writes the complaint. Raises on any failure.
+
+    Uses Ollama's HTTP API with Python's standard library, so no extra package is needed.
+    """
+    c = cfg["complaint"]["ollama"]
+    host = os.environ.get("OLLAMA_HOST", c["host"]).rstrip("/")
+    if not host.startswith("http"):
+        host = "http://" + host
+    body = {
+        "model": c["model"],
+        "stream": False,
+        "messages": [{"role": "system", "content": SYSTEM_PROMPT},
+                     {"role": "user", "content": _user_message(facts, language)}],
+        "options": {"temperature": c["temperature"], "num_predict": c["max_tokens"]},
+        "keep_alive": c["keep_alive"],
+    }
+    req = urllib.request.Request(f"{host}/api/chat", data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=c["timeout_s"]) as r:
+        data = json.loads(r.read())
+    if data.get("done_reason") not in (None, "stop"):
+        raise RuntimeError(f"LLM stopped early: {data.get('done_reason')}")
+    return _check_output(data["message"]["content"], language)
+
+
+def _write_with_openrouter(facts: dict[str, Any], language: str, cfg: dict[str, Any]) -> str:
+    """A free model on OpenRouter writes the complaint. Raises on any failure.
+
+    Tries each model in ``complaint.openrouter.models`` in order (free models are sometimes busy or
+    withdrawn). Uses OpenRouter's HTTP API with Python's standard library, so no extra package.
+    """
+    c = cfg["complaint"]["openrouter"]
+    key = _api_key("OPENROUTER_API_KEY")
+    if not key:
+        raise RuntimeError("OPENROUTER_API_KEY is not set")
+    errors = []
+    for model in c["models"]:
+        body = {
+            "model": model,
+            "messages": [{"role": "system", "content": SYSTEM_PROMPT},
+                         {"role": "user", "content": _user_message(facts, language)}],
+            "temperature": c["temperature"],
+            "max_tokens": c["max_tokens"],
+        }
+        req = urllib.request.Request(
+            c["url"], data=json.dumps(body).encode(),
+            headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}",
+                     "X-Title": "CivicLens AI"})
+        try:
+            with urllib.request.urlopen(req, timeout=c["timeout_s"]) as r:
+                data = json.loads(r.read())
+            choice = data["choices"][0]
+            if choice.get("finish_reason") not in (None, "stop"):
+                raise RuntimeError(f"stopped early: {choice.get('finish_reason')}")
+            return _check_output(choice["message"]["content"] or "", language)
+        except Exception as e:  # noqa: BLE001 - try the next model
+            errors.append(f"{model}: {e}")
+    raise RuntimeError("; ".join(errors))
+
+
 def _write_with_anthropic(facts: dict[str, Any], language: str, cfg: dict[str, Any]) -> str:
     """Claude writes the complaint. Raises on any failure (the caller falls back to the template)."""
     import anthropic
@@ -157,8 +240,7 @@ def _write_with_anthropic(facts: dict[str, Any], language: str, cfg: dict[str, A
     if not key:
         raise RuntimeError("ANTHROPIC_API_KEY is not set")
     client = anthropic.Anthropic(api_key=key, timeout=c["timeout_s"], max_retries=1)
-    user = (f"Write the complaint in {LANGUAGES.get(language, 'English')}.\n\nVerified facts:\n"
-            + json.dumps(facts, ensure_ascii=False, indent=2))
+    user = _user_message(facts, language)
     request = dict(model=c["model"], max_tokens=c["max_tokens"], system=SYSTEM_PROMPT,
                    output_config={"effort": c["effort"]}, messages=[{"role": "user", "content": user}])
     if c.get("server_side_fallback"):
@@ -170,15 +252,10 @@ def _write_with_anthropic(facts: dict[str, Any], language: str, cfg: dict[str, A
         response = client.messages.create(**request)
     if response.stop_reason != "end_turn":
         raise RuntimeError(f"LLM stopped early: {response.stop_reason}")
-    text = "".join(b.text for b in response.content if b.type == "text").strip()
-    if language == "en" and not text.lower().startswith("subject:"):
-        raise RuntimeError("LLM output is not in the expected 'Subject: ...' form")
-    if len(text) < 80:
-        raise RuntimeError("LLM output is too short")
-    return text
+    return _check_output("".join(b.text for b in response.content if b.type == "text"), language)
 
 
-WRITERS = {"anthropic": _write_with_anthropic}
+WRITERS = {"openrouter": _write_with_openrouter, "ollama": _write_with_ollama, "anthropic": _write_with_anthropic}
 
 
 def generate_complaint_with_source(report: dict[str, Any], language: str = "en",
