@@ -82,6 +82,23 @@ v = predict_video("clip.mp4")       # 2 frames/s, first 30 s, issue needs >= 3 f
 The model file named in `config.yaml` → `inference.checkpoint` must be in `models/` (copy it
 from Google Drive `models/`). It runs on CPU in about 50 ms per photo.
 
+### Complaint text and saved reports
+
+```python
+from civiclens.complaint import generate_complaint_with_source
+from civiclens import storage
+
+text, source = generate_complaint_with_source({**r, "severity": sev, "location": {"address": "MG Road"}}, "en")
+db = storage.default_db_path()                 # data/reports.db
+report_id = storage.save_report(db, {"media_type": "photo", "labels": r["labels"], "complaint": text, ...})
+storage.list_reports(db)                       # newest first, for "My reports"
+```
+
+- `complaint.provider: template` (default) fills a formal English or Hindi template, offline.
+- `complaint.provider: anthropic` lets Claude write it from the verified facts only. Put the key in
+  the `ANTHROPIC_API_KEY` environment variable or `.streamlit/secrets.toml` (both git-ignored),
+  never in code. If the call fails for any reason, the template is used.
+
 ## Label review page
 
 Runs on the Mac and reads the data from Google Drive through **Google Drive for desktop**:

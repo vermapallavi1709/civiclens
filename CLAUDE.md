@@ -339,4 +339,4 @@ Still open:
 - [ ] TA confirmation on MobileNetV4 for the capstone
 - [ ] Complaint languages: English only, or Hindi and regional languages too
 - [ ] RDD2022 licence: confirm and record
-- [ ] LLM provider for complaint generation
+- [ ] LLM provider for complaint generation. *Built (4 Dec):* `complaint.provider` in config — `template` (default, offline, never invents) or `anthropic` (Claude `claude-opus-5-5`, low effort, server-side refusal fallback; any failure falls back to the template). Switching is one config value plus `ANTHROPIC_API_KEY`.

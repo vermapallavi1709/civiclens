@@ -196,3 +196,25 @@ severity:
   damage_level_estimate:
     severe_min_probability: 0.85
     severe_min_frame_share: 0.6
+
+# ---------------------------------------------------------------------------
+# Complaint text (complaint.py). The LLM provider is an open decision (CLAUDE.md §16):
+# "template" works offline and never invents anything; "anthropic" lets Claude write the text and
+# falls back to the template on any failure. The API key comes from the ANTHROPIC_API_KEY
+# environment variable or .streamlit/secrets.toml, never from this file.
+# ---------------------------------------------------------------------------
+complaint:
+  provider: template          # template | anthropic
+  languages: [en, hi]
+  anthropic:
+    model: claude-opus-5-5
+    effort: low               # a short formal letter needs little reasoning
+    max_tokens: 4000
+    timeout_s: 30
+
+# ---------------------------------------------------------------------------
+# Saved reports (storage.py): one SQLite file and the uploaded photos/videos, under data_root.
+# ---------------------------------------------------------------------------
+storage:
+  db: reports.db              # under data_root
+  uploads_dir: uploads        # under data_root

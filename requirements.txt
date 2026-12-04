@@ -18,3 +18,5 @@ PyYAML==6.0.4
 requests==2.34.2
 tqdm==4.70.1
 streamlit==1.67.0
+# Only used when complaint.provider is "anthropic" (the template needs nothing extra)
+anthropic==2.17.0
