@@ -1,0 +1,5 @@
+[server]
+maxUploadSize = 200   # MB, enough for a 30 s phone video
+
+[browser]
+gatherUsageStats = false

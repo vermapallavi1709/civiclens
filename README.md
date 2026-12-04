@@ -62,6 +62,21 @@ so that about 90% of damaged roads are caught (val: recall 0.90, precision 0.72)
 hazard costs more than a false alarm. `scripts/finalise_model.py` made the final checkpoint
 (named in `config.yaml` → `inference.checkpoint`) and `reports/final_model.json`, using val only.
 
+## The app
+
+```bash
+bash scripts/app.sh        # opens http://localhost:8502
+```
+
+Four screens: **Report an issue** (photo or video, location from the photo or typed, road type,
+school/hospital nearby, how long, description) → **Analysis result** (what the model found,
+confidence, severity and reasons; poor photos are sent back) → **Complaint** (editable, English or
+Hindi) → **My reports** (saved in `data/reports.db`, status can be updated, CSV download).
+
+Needs the model file named in `config.yaml` → `inference.checkpoint` in `models/`. Complaints are
+written by Claude Haiku 5.5 when `ANTHROPIC_API_KEY` is set (copy `.streamlit/secrets.toml.example`
+to `.streamlit/secrets.toml`); otherwise the built-in template is used and the app works offline.
+
 ## Using the model (photo, video, severity)
 
 ```python
@@ -95,7 +110,7 @@ storage.list_reports(db)                       # newest first, for "My reports"
 ```
 
 - `complaint.provider: template` (default) fills a formal English or Hindi template, offline.
-- `complaint.provider: anthropic` lets Claude write it from the verified facts only. Put the key in
+- `complaint.provider: anthropic` (current setting, Claude Haiku 5.5) lets Claude write it from the verified facts only. Put the key in
   the `ANTHROPIC_API_KEY` environment variable or `.streamlit/secrets.toml` (both git-ignored),
   never in code. If the call fails for any reason, the template is used.
 

@@ -332,6 +332,7 @@ Expected range before the baseline: macro F1 around 0.75–0.85 on test, lower o
 Decided:
 - [x] Scope at the 2 Dec checkpoint: `damaged` + `normal` only (see §1). RDD2022 `normal` labels were 13% wrong in a 1,500-image review, so only **reviewed** `normal` images are used for training; RDD `damaged` labels (from boxes) stay trusted as `auto`.
 - [x] Final model (3 Dec, chosen on val): input 320, all 5 stages fine-tuned (val macro F1 0.818 at the best-F1 threshold). The `damaged` threshold is set to **0.30** for recall ≈ 0.90 (val precision 0.72, macro F1 0.772). Checkpoint `civiclens_mnv4_20261203_0025_input320_unfreeze_all_t030.pt`, named in `config.yaml` (`inference.checkpoint`); the decision is in `reports/final_model.json`. Report both operating points.
+- [x] LLM provider (4 Dec): **Claude Haiku 5.5** (`claude-haiku-5-5`, low effort, ~$0.0005 per complaint) via `complaint.provider: anthropic`; without an API key, or on any failure, the formal template is used, so the app works offline.
 
 Still open:
 
@@ -339,4 +340,3 @@ Still open:
 - [ ] TA confirmation on MobileNetV4 for the capstone
 - [ ] Complaint languages: English only, or Hindi and regional languages too
 - [ ] RDD2022 licence: confirm and record
-- [ ] LLM provider for complaint generation. *Built (4 Dec):* `complaint.provider` in config — `template` (default, offline, never invents) or `anthropic` (Claude `claude-opus-5-5`, low effort, server-side refusal fallback; any failure falls back to the template). Switching is one config value plus `ANTHROPIC_API_KEY`.

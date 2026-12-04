@@ -5,7 +5,8 @@ is set in ``config.yaml`` (``complaint.provider``):
 
 - ``template``: a fixed, formal template filled with the verified facts. Works offline, never
   fails, never invents anything. This is the default until the LLM provider is chosen.
-- ``anthropic``: Claude writes the text from the same verified facts. If the call fails for any
+- ``anthropic``: Claude (Haiku 5.5 by default, about $0.0005 per complaint) writes the text from
+  the same verified facts. If the call fails for any
   reason (no API key, no internet, refusal, odd output), the template is used instead, so the app
   always works.
 
@@ -158,16 +159,15 @@ def _write_with_anthropic(facts: dict[str, Any], language: str, cfg: dict[str, A
     client = anthropic.Anthropic(api_key=key, timeout=c["timeout_s"], max_retries=1)
     user = (f"Write the complaint in {LANGUAGES.get(language, 'English')}.\n\nVerified facts:\n"
             + json.dumps(facts, ensure_ascii=False, indent=2))
-    response = client.beta.messages.create(
-        model=c["model"],
-        max_tokens=c["max_tokens"],
-        system=SYSTEM_PROMPT,
-        output_config={"effort": c["effort"]},
-        # If the model declines, the API retries on a fallback model inside the same call.
-        betas=["server-side-fallback-2026-07-01"],
-        fallbacks="default",
-        messages=[{"role": "user", "content": user}],
-    )
+    request = dict(model=c["model"], max_tokens=c["max_tokens"], system=SYSTEM_PROMPT,
+                   output_config={"effort": c["effort"]}, messages=[{"role": "user", "content": user}])
+    if c.get("server_side_fallback"):
+        # Opus / Sonnet: if the model declines, the API retries on a fallback model in the same call.
+        response = client.beta.messages.create(**request, betas=["server-side-fallback-2026-07-01"],
+                                               fallbacks="default")
+    else:
+        # Haiku has no server-side fallback; a decline is handled below (template instead).
+        response = client.messages.create(**request)
     if response.stop_reason != "end_turn":
         raise RuntimeError(f"LLM stopped early: {response.stop_reason}")
     text = "".join(b.text for b in response.content if b.type == "text").strip()

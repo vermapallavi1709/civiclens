@@ -204,13 +204,16 @@ severity:
 # environment variable or .streamlit/secrets.toml, never from this file.
 # ---------------------------------------------------------------------------
 complaint:
-  provider: template          # template | anthropic
+  provider: anthropic         # template | anthropic (without an API key it falls back to template)
   languages: [en, hi]
   anthropic:
-    model: claude-opus-5-5
+    # Haiku 5.5: ~$0.0005 per complaint (~700 input + ~800 output tokens, estimate). Chosen 4 Dec 2026
+    # over Opus 5.5 (~$0.02) because a short formal letter from given facts is a simple task.
+    model: claude-haiku-5-5
     effort: low               # a short formal letter needs little reasoning
-    max_tokens: 4000
+    max_tokens: 4000          # room for thinking (always on) plus the letter
     timeout_s: 30
+    server_side_fallback: false   # not available for Haiku; true for Opus / Sonnet
 
 # ---------------------------------------------------------------------------
 # Saved reports (storage.py): one SQLite file and the uploaded photos/videos, under data_root.
