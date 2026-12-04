@@ -165,9 +165,13 @@ def _check_output(text: str, language: str) -> str:
     return text
 
 
+LANGUAGE_FORM = {"hi": ' Start the subject line with "विषय:" instead of "Subject:" and end with '
+                        '"धन्यवाद।" instead of "Thank you."'}
+
+
 def _user_message(facts: dict[str, Any], language: str) -> str:
-    return (f"Write the complaint in {LANGUAGES.get(language, 'English')}.\n\nVerified facts:\n"
-            + json.dumps(facts, ensure_ascii=False, indent=2))
+    return (f"Write the complaint in {LANGUAGES.get(language, 'English')}.{LANGUAGE_FORM.get(language, '')}"
+            "\n\nVerified facts:\n" + json.dumps(facts, ensure_ascii=False, indent=2))
 
 
 def _write_with_ollama(facts: dict[str, Any], language: str, cfg: dict[str, Any]) -> str:
@@ -214,6 +218,7 @@ def _write_with_openrouter(facts: dict[str, Any], language: str, cfg: dict[str, 
                          {"role": "user", "content": _user_message(facts, language)}],
             "temperature": c["temperature"],
             "max_tokens": c["max_tokens"],
+            "reasoning": {"effort": c.get("reasoning_effort", "low"), "exclude": True},
         }
         req = urllib.request.Request(
             c["url"], data=json.dumps(body).encode(),
