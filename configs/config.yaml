@@ -75,6 +75,25 @@ sources:
     # Raise to severe if damage boxes cover more than this share of the image area.
     severe_area_fraction: 0.15
 
+  # Added 5 Dec 2026: close-up phone photos (the first model had only RDD2022 dashcam views).
+  # Images are unzipped to data/raw/<name>/extracted (zips kept untouched next to it).
+  zenodo_normal_pothole:
+    source_url: https://doi.org/10.5281/zenodo.13334878
+    licence: CC BY 4.0          # Neha Tanwar (VIT-AP University), "Normal-Pothole-dataset", 2024
+    id_prefix: zen
+    folders:
+      # Folder labels are not trusted: some are web images with stock watermarks or not potholes.
+      # Every image is reviewed (normal is only ever trusted when reviewed).
+      "Neha Pothole and normal dataset/Pothole": {tag: p, damaged: 1, normal: 0, damage_level: severe, label_status: auto}
+      "Neha Pothole and normal dataset/Normal": {tag: n, damaged: 0, normal: 1, label_status: auto}
+  mendeley_water_potholes:
+    source_url: https://doi.org/10.17632/tp95cdvgm8.1
+    licence: CC BY 4.0          # Dib, Sirlantzis, Howells (2023), water-filled and dry potholes, UK
+    id_prefix: mwp
+    folders:
+      # Every image has pothole boxes (Pascal VOC), so damaged is trusted like RDD2022 (D40 → severe).
+      IMG: {tag: p, damaged: 1, normal: 0, damage_level: severe, label_status: auto, xml_dir: XML}
+
 # ---------------------------------------------------------------------------
 # Cleaning and deduplication (notebook 04)
 # ---------------------------------------------------------------------------
@@ -86,7 +105,7 @@ cleaning:
 # Targets (CLAUDE.md §5)
 # ---------------------------------------------------------------------------
 targets:
-  per_category_cap: 1500
+  per_category_cap: 3000        # TRAINING images per category; raised from 1500 on 5 Dec 2026 for the new sources
   per_category_minimum: 400
   damaged: 1500
   waterlogged: 1000
@@ -100,7 +119,7 @@ targets:
 # ---------------------------------------------------------------------------
 sampling:
   # CLAUDE.md §5: prefer Indian images.
-  source_priority: [rdd2022_india, rdd2022_czech, rdd2022_japan]
+  source_priority: [rdd2022_india, zenodo_normal_pothole, mendeley_water_potholes, rdd2022_czech, rdd2022_japan]
   # Within damaged, take minor (thin cracks) first: rarer and harder, so keep all of them.
   damage_level_priority: [minor, severe]
 

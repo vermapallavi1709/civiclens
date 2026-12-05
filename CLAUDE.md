@@ -160,9 +160,10 @@ Rules:
 | `missing_road` | Roboflow road-construction dataset; Wikimedia Commons *Washouts*; Mapillary (India) | 500 | Hardest category; washouts are rare |
 | `normal` | RDD2022 images with no damage boxes; flood datasets' non-flooded road images | 1,500 | Deliberately include speed breakers, manholes, patches |
 | own photos | Team's phone photos of local roads | 200–300 | `split = ext_own`, **never trained on** |
+| `damaged`, `normal` (added 5 Dec) | Zenodo *Normal-Pothole-dataset* (CC BY 4.0, 2,500 + 2,500 close-up phone photos); Mendeley *Water-filled and dry potholes* (CC BY 4.0, 713 UK phone photos with boxes) | as reviewed | The first model saw only dashcam views and was unsure on phone photos. Zenodo folder labels are reviewed by a person (some web images with stock watermarks are rejected); new rows get their own 70/15/15 split, old splits stay frozen |
 
 Rules:
-- **Cap:** no category above 1,500 training images. Sample down, preferring Indian images.
+- **Cap:** no category above 3,000 training images (raised from 1,500 on 5 Dec 2026 for the extra phone-photo sources). Sample down, preferring Indian images.
 - **Minimum:** 400 reviewed images per category. At the day-5 checkpoint (2 Dec), any category below 400 moves to future scope. Report this; do not quietly drop it.
 - **Licensing:** record the licence for every source. Prefer CC BY 4.0 / MIT. Do **not** bulk-scrape Google Images or YouTube. Do not use Flood10k's "normal" images (their licensing is unclear).
 - Roboflow detection datasets: use the **whole image** with an image-level label; ignore their boxes except to confirm the label.
@@ -332,6 +333,7 @@ Expected range before the baseline: macro F1 around 0.75–0.85 on test, lower o
 Decided:
 - [x] Scope at the 2 Dec checkpoint: `damaged` + `normal` only (see §1). RDD2022 `normal` labels were 13% wrong in a 1,500-image review, so only **reviewed** `normal` images are used for training; RDD `damaged` labels (from boxes) stay trusted as `auto`.
 - [x] Final model (3 Dec, chosen on val): input 320, all 5 stages fine-tuned (val macro F1 0.818 at the best-F1 threshold). The `damaged` threshold is set to **0.30** for recall ≈ 0.90 (val precision 0.72, macro F1 0.772). Checkpoint `civiclens_mnv4_20261203_0025_input320_unfreeze_all_t030.pt`, named in `config.yaml` (`inference.checkpoint`); the decision is in `reports/final_model.json`. Report both operating points.
+- [x] More training data (5 Dec): two CC BY 4.0 phone-photo sources added (see §5), cap raised to 3,000 training images per category, new rows split 70/15/15 among themselves after review (`splits.assign_splits_to_new`); the original split stays frozen and the test set is still unused.
 - [x] LLM provider (5 Dec, replaces Haiku from 4 Dec): **free models on OpenRouter** (`google/gemma-4-31b-it:free`, backup `google/gemma-4-26b-a4b-it:free`) via `complaint.provider: openrouter`, key `OPENROUTER_API_KEY`. Ollama (local) and Claude Haiku 5.5 stay as config options; without a key, or on any failure, the formal template is used, so the app works offline.
 
 Still open:

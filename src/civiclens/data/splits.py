@@ -40,12 +40,13 @@ def stratum(row: pd.Series, cfg: dict[str, Any]) -> str:
     return "+".join(parts)
 
 
-def select_images(df: pd.DataFrame, cfg: dict[str, Any]) -> pd.DataFrame:
+def select_images(df: pd.DataFrame, cfg: dict[str, Any],
+                  caps: dict[str, int] | None = None) -> pd.DataFrame:
     """Return the rows to train / validate / test on, with a ``stratum`` column added.
 
     For each active category: keep rows with a trusted status, sort by source priority, then
     damage level priority, then reviewed before auto, then a fixed random order, and take the
-    first ``per_category_cap``.
+    first ``per_category_cap`` (or ``caps[category]`` when given).
     """
     cap = cfg["targets"]["per_category_cap"]
     trusted = cfg["labels"]["trusted_statuses"]
@@ -63,7 +64,7 @@ def select_images(df: pd.DataFrame, cfg: dict[str, Any]) -> pd.DataFrame:
             _lvl=cand["damage_level"].map(lvl_rank).fillna(len(lvl_rank)),
             _rev=(cand["label_status"] != "reviewed").astype(int),
         ).sort_values(["_src", "_lvl", "_rev", "_rand"])
-        chosen.append(cand.head(cap))
+        chosen.append(cand.head((caps or {}).get(k, cap)))
     sel = pd.concat(chosen).drop_duplicates("image_id")
     sel = sel.drop(columns=["_rand", "_src", "_lvl", "_rev"])
     return sel.assign(stratum=sel.apply(stratum, axis=1, cfg=cfg))
@@ -91,6 +92,40 @@ def assign_splits(df: pd.DataFrame, selected: pd.DataFrame, cfg: dict[str, Any],
     out = df.copy()
     out.loc[out["split"].isin(["train", "val", "test"]), "split"] = ""
     out.loc[selected.index, "split"] = split
+    return out
+
+
+def assign_splits_to_new(df: pd.DataFrame, new_ids: set[str], cfg: dict[str, Any]) -> pd.DataFrame:
+    """Split only rows added later (``new_ids``) 70 / 15 / 15; every existing split stays frozen.
+
+    Used when a new source is added after the first split (5 Dec 2026). The new rows are split
+    among themselves with the same grouped, stratified method and seed, so no group spans splits.
+    Raises if any new row already has a split, or if a new row shares a ``group_id`` with an
+    existing split row (that would leak a near-duplicate across splits).
+    """
+    new = df[df["image_id"].isin(new_ids) & (df["label_status"] != "rejected")]
+    if (new["split"] != "").any():
+        raise RuntimeError("Some of the new rows already have a split; refusing to change it.")
+    old_groups = set(df.loc[df["split"].isin(["train", "val", "test"]), "group_id"])
+    shared = new["group_id"].isin(old_groups)
+    if shared.any():
+        raise RuntimeError(f"{int(shared.sum())} new rows share a group with already-split rows; "
+                           "reject them as duplicates first.")
+    # per_category_cap counts TRAINING images (CLAUDE.md §5): leave room for what train already has.
+    cap = cfg["targets"]["per_category_cap"]
+    old_train = df[df["split"] == "train"]
+    caps = {k: max(0, int((cap - int((old_train[k] == 1).sum())) / cfg["split"]["train"]))
+            for k in active_labels(cfg)}
+    sel = select_images(new, cfg, caps=caps)
+    ratios = cfg["split"]
+    n_test, n_val = round(ratios["test"] * N_FOLDS), round(ratios["val"] * N_FOLDS)
+    sgkf = StratifiedGroupKFold(n_splits=N_FOLDS, shuffle=True, random_state=cfg["seed"])
+    fold = pd.Series(-1, index=sel.index)
+    for f, (_, idx) in enumerate(sgkf.split(sel, sel["stratum"], groups=sel["group_id"])):
+        fold.iloc[idx] = f
+    out = df.copy()
+    out.loc[sel.index, "split"] = np.where(fold < n_test, "test",
+                                           np.where(fold < n_test + n_val, "val", "train"))
     return out
 
 
