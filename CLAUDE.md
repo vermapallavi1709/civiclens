@@ -342,3 +342,19 @@ Still open:
 - [ ] TA confirmation on MobileNetV4 for the capstone
 - [ ] Complaint languages: English only, or Hindi and regional languages too
 - [ ] RDD2022 licence: confirm and record
+
+---
+
+## 17. Where we left off (5 Dec 2026, evening; moving to a new laptop)
+
+Code is on GitHub; `master.csv`, `reviews.csv`, `model_prelabels.csv`, checkpoints, `runs.csv`, raw zips, `reports.db` and uploads are on Google Drive (`My Drive/civiclens`). New laptop setup: README → *Moving to another Mac*.
+
+- **New rows split (done):** `scripts/split_new_rows.py --write` gave the 5 Dec rows their own frozen 70/15/15 split (old splits unchanged; backup `master.csv.before_new_splits_20261205_161142`). 451 rows left unsplit by the 3,000 cap.
+- **Reviews so far:** the owner reviewed 788 RDD India *normal* dashcam photos (accepted). **No Zenodo / Mendeley phone photo has a human review yet.**
+- **Round 1 (helper model, not the final model):** trained with folder labels for the phone photos: `bash scripts/train_local.sh --note round1_phone_folderlabels --set model.input_size=320 --set train.phase2.unfreeze_blocks=5 --set "labels.review_required_sources=[]" --set "labels.trusted_statuses.normal=[auto,reviewed]"`. If its checkpoint (`civiclens_mnv4_20261205_*_round1_phone_folderlabels.pt`) is not in Drive `models/`, rerun that command.
+- **Next steps:**
+  1. `bash scripts/mac_run.sh scripts/compare_models.py civiclens_mnv4_20261203_0025_input320_unfreeze_all_t030.pt <round-1 checkpoint>` (val only).
+  2. `bash scripts/mac_run.sh scripts/prelabel_model.py --checkpoint <round-1 checkpoint>` (guesses on unreviewed phone photos).
+  3. Owner checks ~500 **val** phone photos in the review page: Split = val, *Labels shown = model's guess*, tick only where the model is wrong. Measure the model's error rate from those reviews.
+  4. Owner reviews the rest; then train the final model on reviewed labels only (default config: `review_required_sources: [zenodo_normal_pothole]`), choose the threshold on val for damaged recall ≈ 0.90, compare with the 3 Dec model, and update `inference.checkpoint`, `reports/final_model.json` and this file.
+  5. Later: notebook 07 (test, once; ask first), own photos (`ext_own`), report, deck, demo video.

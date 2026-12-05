@@ -27,6 +27,23 @@ pip install -r requirements.txt
 pip install -e .
 ```
 
+### Moving to another Mac
+
+Code lives on GitHub; data, checkpoints and reports live on Google Drive (`My Drive/civiclens`).
+
+1. Install [Google Drive for desktop](https://www.google.com/drive/download/) and sign in with the
+   account that has the `civiclens` folder. Wait until `My Drive/civiclens` appears in Finder.
+2. Install Python 3.15 (python.org) and Git, then:
+   ```bash
+   cd ~/Desktop && git clone <this repo's GitHub URL> "Capstone Project"
+   ```
+3. Set up (virtual env, images, model, secrets file):
+   ```bash
+   cd ~/Desktop/"Capstone Project" && bash scripts/setup_new_laptop.sh
+   ```
+4. Open `.streamlit/secrets.toml` and paste your OpenRouter key.
+5. Set the git identity for commits: your name, and your GitHub **noreply** email.
+
 ### Google Colab
 
 Each notebook's first cell mounts Google Drive, clones this repo, and installs
@@ -141,8 +158,10 @@ bash scripts/review.sh   # labels on Drive, images from the local copy in ./data
 | Source | Used for | Licence |
 |---|---|---|
 | RDD2022 (figshare, doi:10.6084/m9.figshare.21431547) | `damaged`, `normal` | CC BY 4.0 (figshare record; the GitHub README's generic section says CC BY-SA 4.0) |
+| Normal-Pothole-dataset, N. Tanwar, VIT-AP University (Zenodo, doi:10.5281/zenodo.13334878) | `damaged`, `normal` (close-up phone photos; folder labels checked by a person) | CC BY 4.0 |
+| Water-filled and dry potholes, Dib, Sirlantzis & Howells 2023 (Mendeley Data, doi:10.17632/tp95cdvgm8.1) | `damaged` (UK phone photos, pothole boxes) | CC BY 4.0 |
 
-More sources are added as they are downloaded.
+Images with stock-photo watermarks are rejected in review, whatever the dataset's licence.
 
 ## Licensing note (model weights)
 
