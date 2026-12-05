@@ -53,6 +53,7 @@ def main() -> None:
     label_keys = splits.active_labels(cfg)
 
     df = master.load_master(R["master_csv"])
+    df = df[splits.trainable(df, cfg)]
     train_df = df[df["split"] == "train"].reset_index(drop=True)
     val_df = df[df["split"] == "val"].reset_index(drop=True)  # test is never loaded here
     print(f"{args.note}: device {device}, train {len(train_df)}, val {len(val_df)}, overrides {args.set}")

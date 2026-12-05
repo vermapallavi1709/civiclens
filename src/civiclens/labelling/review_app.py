@@ -129,18 +129,28 @@ with st.sidebar:
                     help="Grid: confirm many correct images fast. Single: fix or label one at a time.")
     st.subheader("Filter")
     sources = sorted(df["source"].unique())
-    sel_sources = st.multiselect("Source", sources, default=[s for s in sources if "india" in s] or sources)
+    default_sources = (sorted(set(prelabels["source"]) & set(sources)) if not prelabels.empty
+                       else [s for s in sources if "india" in s]) or sources
+    sel_sources = st.multiselect("Source", sources, default=default_sources)
+    split_options = ["train", "val", "test", "ext_video", "ext_own", "none"]
+    sel_splits = st.multiselect("Split", split_options, default=split_options,
+                                help="To judge the model, check 'val' only: it never trained on those images.")
     category = st.selectbox("Category (current label)", ["any", *LABEL_KEYS], index=LABEL_KEYS.index("normal") + 1)
     statuses = st.multiselect("Status", ["auto", "clip", "reviewed", "rejected"], default=["auto", "clip"])
     level = ""
     if category == "damaged":
         level = st.selectbox("Damage level", ["any", "minor", "severe"])
     model_filter = "any"
+    show_model = False
     if not prelabels.empty:
+        show_model = st.radio(
+            "Labels shown", ["dataset folder", "model's guess"], horizontal=True,
+            help="'model's guess': each image shows what the model decided. Tick only the images where "
+                 "the model is WRONG; the rest are accepted with the model's label.") == "model's guess"
         model_filter = st.selectbox(
             "Model's guess vs label", ["any", "disagree", "agree"],
             help="The current model's first guess (only for the sources added on 5 Dec). "
-                 "'disagree' shows images where the model and the current label differ: check these first.")
+                 "'disagree' shows images where the model and the dataset folder label differ.")
     hide_reviewed = st.checkbox("Hide images already reviewed", value=True)
     grid_cols = st.slider("Images per row (grid)", 3, 6, cfg["review"]["grid_columns"],
                           help="Fewer per row = bigger images, easier to spot small potholes.")
@@ -160,7 +170,13 @@ with st.sidebar:
     st.caption("Decisions are logged to reviews.csv immediately; saving copies them into master.csv.")
 
 # ---------------------------------------------------------------------------- queue
-q = df[df["source"].isin(sel_sources) & df["label_status"].isin(statuses)]
+if show_model:  # unreviewed images take the model's label (damage level unknown unless already set)
+    m = df["image_id"].isin(prelabels.index) & ~df["image_id"].isin(reviewed_ids)
+    model_dam = df.loc[m, "image_id"].map(prelabels["model_label"]).eq("damaged").astype(int)
+    df.loc[m, "damage_level"] = df.loc[m, "damage_level"].where(model_dam.eq(1) & df.loc[m, "damaged"].eq(1), "")
+    df.loc[m, "damaged"], df.loc[m, "normal"] = model_dam, 1 - model_dam
+q = df[df["source"].isin(sel_sources) & df["label_status"].isin(statuses)
+       & df["split"].replace("", "none").isin(sel_splits)]
 if category != "any":
     q = q[q[category] == 1]
 if level and level != "any":
@@ -171,7 +187,7 @@ q = q[~q["image_id"].isin(ss.skipped)]
 if model_filter != "any":
     q = q[q["image_id"].isin(prelabels.index)]
     model_damaged = q["image_id"].map(prelabels["model_label"]).eq("damaged")
-    agree = model_damaged == q["damaged"].eq(1)
+    agree = model_damaged == q["image_id"].map(prelabels["folder_label"]).eq("damaged")
     q = q[agree] if model_filter == "agree" else q[~agree]
 q = q.sample(frac=1, random_state=cfg["seed"]) if len(q) else q  # fixed random order
 ss.fix_queue = [i for i in ss.fix_queue if i not in reviewed_ids]
@@ -180,8 +196,9 @@ rows = df.set_index("image_id")
 # ---------------------------------------------------------------------------- grid mode
 if mode == "Grid":
     grid_q = q[~q["image_id"].isin(ss.fix_queue)]  # flagged images wait in Single mode
-    st.markdown(f"**{len(grid_q):,} images to check.** Tick only the images whose label is **wrong**, "
-                "then confirm. Unticked images are accepted as labelled.")
+    whose = "the model's guess" if show_model else "the label"
+    st.markdown(f"**{len(grid_q):,} images to check.** Tick only the images where {whose} is **wrong**, "
+                "then confirm. Unticked images are accepted as shown.")
     if ss.fix_queue:
         st.info(f"{len(ss.fix_queue)} flagged images are waiting in **Single** mode.")
     page = grid_q.head(cfg["review"]["grid_size"])

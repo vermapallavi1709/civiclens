@@ -95,6 +95,21 @@ def assign_splits(df: pd.DataFrame, selected: pd.DataFrame, cfg: dict[str, Any],
     return out
 
 
+def trainable(df: pd.DataFrame, cfg: dict[str, Any]) -> pd.Series:
+    """True for rows whose labels may be used to train or validate.
+
+    A split is fixed per image, but its label can change later (a review can reject or relabel
+    it). So training filters again: not rejected, every active positive label has a trusted
+    ``label_status``, and rows from ``labels.review_required_sources`` only once reviewed.
+    """
+    lab = cfg["labels"]
+    ok = df["label_status"] != "rejected"
+    for k in active_labels(cfg):
+        ok &= (df[k] != 1) | df["label_status"].isin(lab["trusted_statuses"][k])
+    needs_review = df["source"].isin(lab.get("review_required_sources", []))
+    return ok & (~needs_review | (df["label_status"] == "reviewed"))
+
+
 def assign_splits_to_new(df: pd.DataFrame, new_ids: set[str], cfg: dict[str, Any]) -> pd.DataFrame:
     """Split only rows added later (``new_ids``) 70 / 15 / 15; every existing split stays frozen.
 
