@@ -66,6 +66,25 @@ def _thumbnail(path: str, size: int = 320) -> bytes | None:
         return None
 
 
+@st.cache_data(show_spinner=False)
+def _load_prelabels(path: str, mtime: float) -> pd.DataFrame:
+    """The current model's first guesses (scripts/prelabel_model.py), indexed by image_id."""
+    return pd.read_csv(path).set_index("image_id")
+
+
+PRELABELS_PATH = R["data_root"] / "model_prelabels.csv"
+prelabels = (_load_prelabels(str(PRELABELS_PATH), PRELABELS_PATH.stat().st_mtime)
+             if PRELABELS_PATH.exists() else pd.DataFrame())
+
+
+def model_text(image_id: str) -> str:
+    """e.g. 'model: damaged 0.82' for images the model has guessed, else ''."""
+    if image_id not in prelabels.index:
+        return ""
+    m = prelabels.loc[image_id]
+    return f"model: {m['model_label']} {m['model_p_damaged']:.2f}"
+
+
 def image_path(row: pd.Series) -> Path:
     return R["review_images_root"] / row["filepath"]
 
@@ -116,6 +135,12 @@ with st.sidebar:
     level = ""
     if category == "damaged":
         level = st.selectbox("Damage level", ["any", "minor", "severe"])
+    model_filter = "any"
+    if not prelabels.empty:
+        model_filter = st.selectbox(
+            "Model's guess vs label", ["any", "disagree", "agree"],
+            help="The current model's first guess (only for the sources added on 5 Dec). "
+                 "'disagree' shows images where the model and the current label differ: check these first.")
     hide_reviewed = st.checkbox("Hide images already reviewed", value=True)
     grid_cols = st.slider("Images per row (grid)", 3, 6, cfg["review"]["grid_columns"],
                           help="Fewer per row = bigger images, easier to spot small potholes.")
@@ -143,6 +168,11 @@ if level and level != "any":
 if hide_reviewed:
     q = q[~q["image_id"].isin(reviewed_ids)]
 q = q[~q["image_id"].isin(ss.skipped)]
+if model_filter != "any":
+    q = q[q["image_id"].isin(prelabels.index)]
+    model_damaged = q["image_id"].map(prelabels["model_label"]).eq("damaged")
+    agree = model_damaged == q["damaged"].eq(1)
+    q = q[agree] if model_filter == "agree" else q[~agree]
 q = q.sample(frac=1, random_state=cfg["seed"]) if len(q) else q  # fixed random order
 ss.fix_queue = [i for i in ss.fix_queue if i not in reviewed_ids]
 rows = df.set_index("image_id")
@@ -168,7 +198,7 @@ if mode == "Grid":
                     st.error("unreadable")
                 else:
                     st.image(thumb, width="stretch")
-                st.caption(label_text(r))
+                st.caption(" · ".join(t for t in (label_text(r), model_text(r["image_id"])) if t))
                 st.checkbox("wrong", key=f"flag_{r['image_id']}")
 
     def confirm_page(ids: list[str]) -> None:
@@ -240,6 +270,8 @@ with left:
     tag = " · flagged in grid" if current in ss.fix_queue else ""
     st.caption(f"{current} · {r['source']} · {r['width']}×{r['height']} · status: {r['label_status']}{tag} · "
                f"{len(queue_ids):,} left")
+    if model_text(current):
+        st.info(f"Label: **{label_text(r)}** · {model_text(current)}")
     try:
         st.image(str(image_path(r)), width="stretch")
     except Exception:
