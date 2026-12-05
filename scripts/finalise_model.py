@@ -29,7 +29,7 @@ import torch
 from torch.utils.data import DataLoader
 
 from civiclens.config import load_config
-from civiclens.data import master
+from civiclens.data import master, splits
 from civiclens.data.dataset import RoadDataset, build_transforms
 from civiclens.model import builder
 from civiclens.model.thresholds import final_labels, metrics
@@ -58,6 +58,7 @@ def main() -> None:
     model.to(device)
 
     df = master.load_master(R["master_csv"])
+    df = df[splits.trainable(df, cfg)]
     val_df = df[df["split"] == "val"].reset_index(drop=True)  # test is never loaded here
     tf = build_transforms(ckpt["input_size"], ckpt["mean"], ckpt["std"], train=False)
     loader = DataLoader(RoadDataset(val_df, R["review_images_root"], keys, tf), batch_size=64, num_workers=4)

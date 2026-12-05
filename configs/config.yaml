@@ -42,9 +42,11 @@ labels:
     damaged: [auto, reviewed]
     normal: [reviewed]
   # Sources whose labels come from dataset folders: used for training only after a human review,
-  # whatever their label_status. Round 1 of the 5 Dec retraining overrides this to [] on purpose
-  # (a helper model for the review, not the final model).
-  review_required_sources: [zenodo_normal_pothole]
+  # whatever their label_status. Empty since the 5 Dec spot check (see folder_trusted_sources).
+  review_required_sources: []
+  # Sources whose folder labels are trusted like "auto" for every label (including normal).
+  # Zenodo: the owner checked 569 normal-road photos on 5 Dec, 0 folder-label errors, 0 rejects.
+  folder_trusted_sources: [zenodo_normal_pothole]
   normal_key: normal
   damage_levels: [minor, severe]
   water_levels: [partial, most, full]
@@ -185,7 +187,7 @@ quality:
 # because a missed hazard costs more than a false alarm. Made by scripts/finalise_model.py.
 # ---------------------------------------------------------------------------
 inference:
-  checkpoint: civiclens_mnv4_20261203_0025_input320_unfreeze_all_t030.pt   # under models_root
+  checkpoint: civiclens_mnv4_20261205_1637_round1_phone_folderlabels_t015.pt   # under models_root
   video:
     sample_fps: 2          # frames classified per second of video
     max_seconds: 30        # longer videos: only the first 30 s are used

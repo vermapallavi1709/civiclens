@@ -79,6 +79,23 @@ so that about 90% of damaged roads are caught (val: recall 0.90, precision 0.72)
 hazard costs more than a false alarm. `scripts/finalise_model.py` made the final checkpoint
 (named in `config.yaml` → `inference.checkpoint`) and `reports/final_model.json`, using val only.
 
+**Retrained on 5 Dec with phone photos** (the 3 Dec model had only seen dashcam views and called
+86% of normal-road close-ups damaged). Added: 2,141 Zenodo pothole + 2,252 normal close-ups and
+621 Mendeley water-filled potholes (folder / box labels; a spot check of 569 Zenodo normal photos
+found no wrong label), plus 763 newly reviewed RDD India normal photos. New rows got their own
+frozen 70/15/15 split. Results on val (`scripts/compare_models.py`; test still unused):
+
+| Val group | 3 Dec model | 5 Dec model |
+|---|---|---|
+| Zenodo phone close-ups (653) | 48% correct | 99.7% |
+| Mendeley water-filled potholes (93) | 87% | 100% |
+| Original 3 Dec dashcam val (428), damaged recall / precision | 0.90 / 0.72 | 0.90 / 0.72 |
+
+The `damaged` threshold is **0.15**, again chosen for recall ≈ 0.90 on the reviewed dashcam val
+(phone photos are right at any threshold). Checkpoint
+`civiclens_mnv4_20261205_1637_round1_phone_folderlabels_t015.pt`; the 3 Dec decision is kept in
+`reports/final_model.20261203.json`.
+
 ## The app
 
 ```bash

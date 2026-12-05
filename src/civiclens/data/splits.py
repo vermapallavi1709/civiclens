@@ -100,12 +100,14 @@ def trainable(df: pd.DataFrame, cfg: dict[str, Any]) -> pd.Series:
 
     A split is fixed per image, but its label can change later (a review can reject or relabel
     it). So training filters again: not rejected, every active positive label has a trusted
-    ``label_status``, and rows from ``labels.review_required_sources`` only once reviewed.
+    ``label_status`` (or the row comes from ``labels.folder_trusted_sources``), and rows from
+    ``labels.review_required_sources`` only once reviewed.
     """
     lab = cfg["labels"]
     ok = df["label_status"] != "rejected"
+    folder_ok = df["source"].isin(lab.get("folder_trusted_sources", []))
     for k in active_labels(cfg):
-        ok &= (df[k] != 1) | df["label_status"].isin(lab["trusted_statuses"][k])
+        ok &= (df[k] != 1) | df["label_status"].isin(lab["trusted_statuses"][k]) | folder_ok
     needs_review = df["source"].isin(lab.get("review_required_sources", []))
     return ok & (~needs_review | (df["label_status"] == "reviewed"))
 
