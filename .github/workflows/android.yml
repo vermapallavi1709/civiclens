@@ -1,0 +1,46 @@
+# Builds the CivicLens Android app (mobile/) and attaches the APK to the run:
+# GitHub → Actions → Android app → latest run → Artifacts → civiclens-apk.
+name: Android app
+
+on:
+  push:
+    branches: [main]
+    paths: ["mobile/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      # Keep one test signing key, so a newer APK installs over the old one and keeps the reports.
+      - uses: actions/cache@v6
+        with:
+          path: ~/.android/debug.keystore
+          key: civiclens-debug-keystore-v1
+      - run: npm install --no-audit --no-fund
+      - run: npm run vendor
+      - run: npx cap add android
+      - run: python3 prepare_android.py ${{ github.run_number }}
+      - run: ./gradlew assembleDebug --no-daemon
+        working-directory: mobile/android
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk civiclens.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: civiclens-apk
+          path: mobile/civiclens.apk
+          if-no-files-found: error
