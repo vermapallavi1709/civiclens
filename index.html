@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>CivicLens AI</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">CivicLens <span>AI</span></div>
+  <div class="tagline">Snap. Detect. Report.</div>
+</header>
+
+<main>
+  <section id="new" hidden>
+    <h1>Report a damaged road</h1>
+    <div class="photo" id="photo-box">
+      <p id="photo-empty">Stand safely off the road. Fill the frame with the damage.</p>
+      <img id="photo" alt="Your road photo" hidden>
+    </div>
+    <div class="row">
+      <button class="primary" id="take" type="button">Take photo</button>
+      <button id="choose" type="button">Choose photo</button>
+    </div>
+    <input type="file" id="camera" accept="image/*" capture="environment" hidden>
+    <input type="file" id="gallery" accept="image/*" hidden>
+
+    <form id="details" novalidate>
+      <label for="address">Address or landmark</label>
+      <input id="address" maxlength="200" autocomplete="off" placeholder="MG Road, near Metro pillar 42">
+      <button id="locate" type="button" class="quiet">Use my current location</button>
+      <p class="hint" id="locate-status">Use this only if you are standing at the spot.</p>
+
+      <label for="road">Road type</label>
+      <select id="road">
+        <option value="main_road">Main road</option>
+        <option value="highway">Highway</option>
+        <option value="lane">Lane or local street</option>
+      </select>
+
+      <label for="duration">How long has it been there?</label>
+      <select id="duration">
+        <option value="under_week">Less than a week</option>
+        <option value="one_to_four_weeks">1 to 4 weeks</option>
+        <option value="over_month">More than a month</option>
+      </select>
+
+      <label class="check"><input type="checkbox" id="near"> School or hospital nearby</label>
+
+      <div class="notice bad" id="problems" role="alert" hidden></div>
+      <button class="primary wide" id="analyse" type="submit" disabled>Check this road</button>
+      <p class="hint" id="model-status" role="status">Loading the model…</p>
+    </form>
+  </section>
+
+  <section id="result" hidden>
+    <h1 id="verdict"></h1>
+    <img class="shot" id="result-photo" alt="The road photo that was checked">
+    <div id="finding"></div>
+    <div class="row">
+      <button id="retake" type="button">New photo</button>
+      <button class="primary" id="write" type="button">Write complaint</button>
+    </div>
+  </section>
+
+  <section id="complaint" hidden>
+    <h1>Your complaint</h1>
+    <div class="tabs" role="group" aria-label="Language">
+      <button type="button" data-lang="en">English</button>
+      <button type="button" data-lang="hi" lang="hi">हिन्दी</button>
+    </div>
+    <label for="text">Read it and change anything that is not right.</label>
+    <textarea id="text" rows="13"></textarea>
+    <button class="primary wide" id="save" type="button">Save report</button>
+  </section>
+
+  <section id="reports" hidden>
+    <h1>My reports</h1>
+    <p class="hint">Saved on this phone only. Uninstalling the app deletes them.</p>
+    <div id="list"></div>
+  </section>
+
+  <section id="report" hidden></section>
+</main>
+
+<nav>
+  <a href="#new" data-tab="new">New report</a>
+  <a href="#reports" data-tab="reports">My reports</a>
+</nav>
+<div id="toast" role="status" hidden></div>
+
+<script src="vendor/ort.wasm.min.js"></script>
+<script src="js/vision.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/store.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
