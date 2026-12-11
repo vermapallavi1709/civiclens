@@ -195,6 +195,16 @@ inference:
     top_frames: 3          # most confident frames shown in the app
 
 # ---------------------------------------------------------------------------
+# Evaluation (evaluation.py, notebook 07). Slices are cut using the quality-gate measurements.
+# ---------------------------------------------------------------------------
+evaluation:
+  bootstrap_samples: 1000  # resamples behind the 95% ranges
+  dark_below: 90           # mean grey level 0-255: "darker" slice (dusk, shade, overcast)
+  soft_below: 100          # sharpness: "softer" slice (slightly blurred, still passes the gate)
+  whatsapp: {long_side: 1280, jpeg_quality: 50}   # imitates a photo forwarded on WhatsApp
+  gallery_size: 24         # mistakes shown per error gallery
+
+# ---------------------------------------------------------------------------
 # Severity score (severity.py): rule-based and explainable, not learned (CLAUDE.md §10).
 # score = base weight of the worst issue + context points; the level is the highest band reached.
 # ---------------------------------------------------------------------------

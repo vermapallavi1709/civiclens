@@ -1,0 +1,67 @@
+{
+  "checkpoint": "civiclens_mnv4_20261205_1637_round1_phone_folderlabels_t015.pt",
+  "label_keys": [
+    "damaged",
+    "normal"
+  ],
+  "normal_key": "normal",
+  "thresholds": {
+    "damaged": 0.15,
+    "normal": 0.44
+  },
+  "input_size": 320,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "quality": {
+    "min_short_side": 224,
+    "min_sharpness": 20,
+    "min_brightness": 35,
+    "max_brightness": 215,
+    "min_contrast": 16,
+    "min_good_frame_share": 0.5
+  },
+  "severity": {
+    "base": {
+      "damaged_minor": 2,
+      "damaged_severe": 4,
+      "waterlogged_partial": 2,
+      "waterlogged_most": 3,
+      "waterlogged_full": 4,
+      "obstruction": 5,
+      "missing_road": 6
+    },
+    "road_type": {
+      "highway": 2,
+      "main_road": 1,
+      "lane": 0
+    },
+    "near_school_or_hospital": 1.5,
+    "duration": {
+      "under_week": 0,
+      "one_to_four_weeks": 1,
+      "over_month": 1.5
+    },
+    "high_confidence": {
+      "min_probability": 0.9,
+      "points": 0.5
+    },
+    "multiple_issues": 1,
+    "levels": {
+      "Medium": 3,
+      "High": 5,
+      "Critical": 7
+    },
+    "damage_level_estimate": {
+      "severe_min_probability": 0.85,
+      "severe_min_frame_share": 0.6
+    }
+  }
+}

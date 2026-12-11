@@ -1,0 +1,17 @@
+{
+  "name": "civiclens-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "vendor": "mkdir -p www/vendor && cp node_modules/onnxruntime-web/dist/ort.wasm.min.js node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm www/vendor/"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.1.1",
+    "@capacitor/app": "9.0.2",
+    "@capacitor/cli": "9.1.1",
+    "@capacitor/core": "9.1.1",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/share": "9.0.2",
+    "onnxruntime-web": "1.31.1"
+  }
+}

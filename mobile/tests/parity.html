@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>CivicLens phone code check</title>
+<base href="/www/">
+<!-- Opened by scripts/test_mobile.py -->
+<script src="vendor/ort.wasm.min.js"></script>
+<script src="js/vision.js"></script>
+<script src="js/rules.js"></script>
+<script>
+(async () => {
+  let answer;
+  try {
+    const cfg = await Vision.load();
+    const cases = await (await fetch("/cases.json")).json();
+    const results = [];
+    let ms = 0;
+    for (const c of cases) {
+      const blob = await (await fetch("/photos/" + c.file)).blob();
+      const t = performance.now();
+      const r = await Vision.analyse(await Vision.decode(blob), false);
+      ms += performance.now() - t;
+      const report = { ...c, labels: r.labels, confidence: r.confidence };
+      report.severity = Rules.severity(report, cfg);
+      results.push({ probabilities: r.probabilities, labels: r.labels, confidence: r.confidence,
+        problems: r.quality.problems, metrics: r.quality.metrics, severity: report.severity,
+        complaint: { en: Rules.complaint(report, "en"), hi: Rules.complaint(report, "hi") } });
+    }
+    answer = { results, ms: ms / cases.length };
+  } catch (e) {
+    answer = { error: String(e && e.stack || e) };
+  }
+  await fetch("/answer", { method: "POST", body: JSON.stringify(answer) });
+})();
+</script>

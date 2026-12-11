@@ -60,7 +60,7 @@ Each notebook's first cell mounts Google Drive, clones this repo, and installs
 | 04 | `04_clean_dedupe.ipynb` | Rejects corrupt / small images, adds size + phash, groups near-duplicates (`group_id`) |
 | 05 | `05_split.ipynb` | Chooses training images (cap 1,500, India first) and writes the frozen 70/15/15 grouped split |
 | 06 | `06_train.ipynb` | Trains MobileNetV4 (frozen head, then fine-tune), tunes thresholds on val, saves checkpoint + `runs.csv` |
-| 07 | coming | Final evaluation on test (once) |
+| 07 | `07_evaluate.ipynb` | Final evaluation: rehearse on val, then test **once** (locked), and your own photos (`ext_own`) |
 
 ### Training on the Mac, and the final model
 
@@ -95,6 +95,17 @@ The `damaged` threshold is **0.15**, again chosen for recall ≈ 0.90 on the rev
 (phone photos are right at any threshold). Checkpoint
 `civiclens_mnv4_20261205_1637_round1_phone_folderlabels_t015.pt`; the 3 Dec decision is kept in
 `reports/final_model.20261203.json`.
+
+### Evaluating the model
+
+```bash
+bash scripts/mac_run.sh scripts/evaluate.py val           # rehearsal, repeat as often as needed
+bash scripts/mac_run.sh scripts/evaluate.py test --final  # the real one: works once, then locks
+bash scripts/mac_run.sh scripts/evaluate.py ext_own       # your own phone photos, once labelled
+```
+
+Saves metrics with 95% ranges, per-source / dark / soft / WhatsApp slices, a confusion matrix, a
+precision–recall curve and galleries of mistakes in Drive `reports/evaluation/<split>/`.
 
 ## The app
 
